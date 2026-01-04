@@ -872,4 +872,26 @@ mod tests {
             _ => panic!("Expected Circle variant"),
         }
     }
+
+    #[test]
+    fn test_from_reader_untagged_desync() {
+        #[derive(Debug, Clone, Facet, PartialEq)]
+        #[facet(untagged)]
+        #[repr(C)]
+        enum Untagged {
+            A { a: i32 },
+            B { b: i32 },
+        }
+
+        #[derive(Debug, Clone, Facet, PartialEq)]
+        struct Wrapper {
+            items: Vec<Untagged>,
+        }
+
+        let json = br#"{"items": [{"a": 1}, {"a": 2}]}"#;
+        let reader = Cursor::new(&json[..]);
+        let res: Wrapper = from_reader(reader).unwrap();
+
+        assert_eq!(res.items.len(), 2);
+    }
 }
